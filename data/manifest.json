@@ -1,0 +1,129 @@
+{
+  "basic": [
+    {
+      "id": "quick",
+      "name": "Quick & Silly",
+      "file": "data/prompts/quick.json",
+      "count": 98
+    },
+    {
+      "id": "general",
+      "name": "General",
+      "file": "data/prompts/general.json",
+      "count": 88,
+      "hard": 138
+    },
+    {
+      "id": "geography",
+      "name": "Geography",
+      "file": "data/prompts/geography.json",
+      "count": 1,
+      "hard": 26
+    },
+    {
+      "id": "science-nature",
+      "name": "Science & Nature",
+      "file": "data/prompts/science-nature.json",
+      "count": 1,
+      "hard": 20
+    },
+    {
+      "id": "sports",
+      "name": "Sports",
+      "file": "data/prompts/sports.json",
+      "count": 3,
+      "hard": 22
+    },
+    {
+      "id": "history",
+      "name": "History",
+      "file": "data/prompts/history.json",
+      "count": 0,
+      "hard": 23
+    },
+    {
+      "id": "words-language",
+      "name": "Words & Language",
+      "file": "data/prompts/words-language.json",
+      "count": 1,
+      "hard": 13
+    },
+    {
+      "id": "europe-nordics",
+      "name": "Europe & Nordics",
+      "file": "data/prompts/europe-nordics.json",
+      "count": 0,
+      "hard": 20
+    },
+    {
+      "id": "word-play",
+      "name": "Word Play",
+      "file": "data/prompts/word-play.json",
+      "count": 39
+    }
+  ],
+  "football": [
+    {
+      "id": "matchday",
+      "name": "Matchday Mayhem",
+      "file": "data/football/matchday.json",
+      "count": 55
+    },
+    {
+      "id": "world-cup",
+      "name": "World Cup",
+      "file": "data/football/world-cup.json",
+      "count": 4,
+      "hard": 24
+    },
+    {
+      "id": "european-football",
+      "name": "European Football",
+      "file": "data/football/european-football.json",
+      "count": 1,
+      "hard": 27
+    },
+    {
+      "id": "clubs-and-leagues",
+      "name": "Clubs & Leagues",
+      "file": "data/football/clubs-and-leagues.json",
+      "count": 5,
+      "hard": 19
+    },
+    {
+      "id": "legends",
+      "name": "Legends",
+      "file": "data/football/legends.json",
+      "count": 0,
+      "hard": 19
+    },
+    {
+      "id": "stadiums-and-cities",
+      "name": "Stadiums & Cities",
+      "file": "data/football/stadiums-and-cities.json",
+      "count": 1,
+      "hard": 12
+    },
+    {
+      "id": "rules-positions-terms",
+      "name": "Rules, Positions & Terms",
+      "file": "data/football/rules-positions-terms.json",
+      "count": 9,
+      "hard": 6
+    },
+    {
+      "id": "nordic-football",
+      "name": "Nordic Football",
+      "file": "data/football/nordic-football.json",
+      "count": 0,
+      "hard": 10
+    },
+    {
+      "id": "world-football",
+      "name": "World Football",
+      "file": "data/football/world-football.json",
+      "count": 0,
+      "hard": 8
+    }
+  ]
+}
