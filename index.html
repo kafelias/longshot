@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="description" content="LONGSHOT: the party trivia game where the rarest answer flies highest.">
+  <meta name="theme-color" content="#3a1d5c">
+  <title>LONGSHOT</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-mode="basic">
+  <canvas id="world" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <!-- HOME: choose a mode -->
+    <section id="screen-home" class="screen screen-title" aria-labelledby="home-title">
+      <h1 id="home-title" class="sr-only" tabindex="-1">LONGSHOT</h1>
+      <canvas class="logo" data-logo="basic" aria-hidden="true"></canvas>
+      <p class="tagline">Say what nobody else would. Fly.</p>
+      <div class="world-slot" aria-hidden="true"></div>
+      <div class="mode-cards">
+        <button class="mode-card mode-card-basic" data-action="mode" data-mode="basic">
+          <canvas class="mode-card-icon" data-icon="king" aria-hidden="true"></canvas>
+          <span class="mode-card-title">LONGSHOT</span>
+        </button>
+        <button class="mode-card mode-card-football" data-action="mode" data-mode="football">
+          <canvas class="mode-card-icon" data-icon="player" aria-hidden="true"></canvas>
+          <span class="mode-card-title">LONGSHOT FOOTBALL</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- HUB: per-mode menu -->
+    <section id="screen-hub" class="screen screen-title" hidden aria-labelledby="hub-title">
+      <button class="back" data-action="home">‹ Modes</button>
+      <h1 id="hub-title" class="sr-only" tabindex="-1" data-mode-title>LONGSHOT</h1>
+      <canvas class="logo" id="hub-logo" aria-hidden="true"></canvas>
+      <p class="tagline" data-mode-tagline></p>
+      <div class="world-slot" aria-hidden="true"></div>
+      <div class="menu">
+        <button class="btn btn-primary btn-big btn-play" data-action="play">Play</button>
+        <button class="btn btn-wide" data-action="packs">Packs <strong id="hub-pack">All packs</strong></button>
+        <button class="btn" data-action="crowns">👑 Crowns <span id="crown-count">0</span></button>
+        <button class="btn" data-action="stats">Stats</button>
+        <button class="btn" data-action="howto">How to play</button>
+        <button class="btn" data-action="settings">Settings</button>
+      </div>
+    </section>
+
+    <!-- PACKS -->
+    <section id="screen-packs" class="screen screen-panel" hidden aria-labelledby="packs-title">
+      <button class="back" data-action="hub">‹ Back</button>
+      <h1 id="packs-title" tabindex="-1">Packs</h1>
+      <p class="muted">Pick what you want to be quizzed on.</p>
+      <div id="pack-list" class="pack-list" role="radiogroup" aria-labelledby="packs-title"></div>
+      <button class="btn btn-primary btn-big" data-action="play">Play</button>
+    </section>
+
+    <!-- GAME -->
+    <section id="screen-game" class="screen screen-game" hidden aria-labelledby="prompt-text">
+      <header class="hud">
+        <div class="hud-score"><span id="meter-points">0</span><small>pts</small></div>
+        <div class="hud-mid">
+          <span id="progress" class="sr-only">1 / 7</span>
+          <span class="pips" id="pips" aria-hidden="true"></span>
+          <span class="pack-tag" id="game-pack"></span>
+        </div>
+        <span class="target-tag" id="game-target" hidden></span>
+        <button class="icon-btn" data-action="pause" aria-label="Pause (Esc)"><span class="pause-bars" aria-hidden="true"></span></button>
+      </header>
+      <div class="stage">
+        <aside class="meter" aria-label="Height climbed">
+          <div class="meter-icon" aria-hidden="true" data-mode-meter>👑</div>
+          <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
+        </aside>
+        <div class="world-slot" aria-hidden="true"></div>
+        <div class="countdown" id="countdown" hidden aria-live="polite"></div>
+      </div>
+      <div class="console" id="console">
+          <div class="prompt-area">
+            <h2 id="prompt-text" class="prompt-text" tabindex="-1"></h2>
+
+            <div class="timer" id="timer">
+              <div class="timer-track" aria-hidden="true"><div class="timer-bar" id="timer-bar"></div></div>
+              <span class="timer-secs" id="timer-secs" aria-hidden="true">25</span>
+              <span class="sr-only" id="timer-live" aria-live="polite"></span>
+            </div>
+
+            <form id="answer-form" class="answer-form" autocomplete="off">
+              <label for="answer-input" class="sr-only">Your answer</label>
+              <input id="answer-input" class="answer-input" type="text" name="answer"
+                     autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                     enterkeyhint="send" maxlength="80" placeholder="Type your answer…">
+              <button type="submit" class="btn btn-primary" id="submit-btn">Submit</button>
+            </form>
+            <div class="try-area" id="try-area" aria-live="assertive">
+              <p class="try-feedback" id="try-feedback" hidden></p>
+              <div class="dym" id="try-dym" hidden></div>
+              <p class="tries" id="tries" hidden></p>
+            </div>
+            <p class="answer-hint" id="answer-hint"><span>Wrong guesses are free.</span>
+              <button type="button" class="btn btn-small btn-ghost" id="skip-btn" data-action="skip">Skip</button></p>
+          </div>
+
+          <div id="reveal" class="reveal" hidden aria-live="polite">
+            <div class="loot" id="loot">
+              <span class="tier-emoji" id="tier-emoji" aria-hidden="true"></span>
+              <span class="tier-name" id="tier-name"></span>
+              <span class="tier-points" id="tier-points"></span>
+            </div>
+            <p class="reaction" id="reaction"></p>
+            <p class="verdict" id="verdict"></p>
+            <p class="why" id="why" hidden></p>
+            <div class="dym" id="dym" hidden></div>
+            <p class="new-crown" id="new-crown" hidden>New crown for your collection</p>
+            <p class="jewel" id="jewel" hidden></p>
+            <details class="rules" id="rules" hidden><summary>Rules for this question</summary><p id="rules-text"></p></details>
+            <div class="reveal-actions">
+              <button class="btn btn-primary btn-big" id="next-btn" data-action="next">Next</button>
+              <button class="btn btn-small btn-ghost" id="report-btn" data-action="report"></button>
+            </div>
+          </div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="screen-handover" class="screen screen-title" hidden aria-labelledby="handover-title">
+      <div class="world-slot tall" aria-hidden="true"></div>
+      <div class="results-card handover">
+                <h1 id="handover-title" tabindex="-1"></h1>
+        <p id="handover-text"></p>
+        <p class="handover-score"><span id="handover-score"></span> <small>pts</small></p>
+      </div>
+      <div class="results-actions">
+        <button class="btn btn-primary btn-big" data-action="duel">I'm ready</button>
+        <button class="btn btn-ghost" data-action="hub">Menu</button>
+      </div>
+    </section>
+    <section id="screen-results" class="screen screen-title" hidden aria-labelledby="results-title">
+      <div class="world-slot tall" aria-hidden="true"></div>
+      <div class="results-card" aria-live="polite">
+        <p class="muted" id="results-round"></p>
+        <h1 id="results-title" tabindex="-1"><span id="results-total">0</span> <small>pts</small></h1>
+        <p class="rank" id="results-rank"></p>
+        <p class="emoji-line" id="results-emoji" aria-hidden="true"></p>
+        <p class="results-best" id="results-best" hidden></p>
+        <p class="results-nudge" id="results-nudge" hidden></p>
+        <p class="pb" id="results-pb"></p>
+        <p class="duel-line" id="duel-line" hidden></p>
+        <ol class="standings" id="standings" hidden></ol>
+      </div>
+      <ol class="breakdown" id="breakdown"></ol>
+      <div class="results-actions">
+        <button class="btn btn-primary btn-big" data-action="play">Play again</button>
+        <button class="btn btn-duel" data-action="pass">Pass the phone: same questions</button>
+        <button class="btn" data-action="challenge">Copy challenge link</button>
+        <button class="btn" data-action="copy">Copy result</button>
+        <button class="btn btn-ghost" data-action="hub">Menu</button>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section id="screen-stats" class="screen screen-panel" hidden aria-labelledby="stats-title">
+      <button class="back" data-action="hub">‹ Back</button>
+      <h1 id="stats-title" tabindex="-1">Stats</h1>
+      <div id="stats-body"></div>
+    </section>
+
+    <!-- CROWNS -->
+    <section id="screen-crowns" class="screen screen-panel" hidden aria-labelledby="crowns-title">
+      <button class="back" data-action="hub">‹ Back</button>
+      <h1 id="crowns-title" tabindex="-1">Crown collection</h1>
+      <p class="muted" id="crowns-total"></p>
+      <div id="crowns-list" class="crowns-list"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screen-settings" class="screen screen-panel" hidden aria-labelledby="settings-title">
+      <button class="back" data-action="hub">‹ Back</button>
+      <h1 id="settings-title" tabindex="-1">Settings</h1>
+      <fieldset class="setting">
+        <legend>Timer</legend>
+        <div class="segmented">
+          <label><input type="radio" name="timer" value="25"> 25 s</label>
+          <label><input type="radio" name="timer" value="40"> 40 s</label>
+          <label><input type="radio" name="timer" value="0"> Off</label>
+        </div>
+      </fieldset>
+      <div class="setting toggle-row">
+        <label for="set-sound">Sound</label>
+        <input type="checkbox" id="set-sound" class="switch">
+      </div>
+      <div class="setting toggle-row">
+        <label for="set-motion">Reduce motion</label>
+        <input type="checkbox" id="set-motion" class="switch">
+      </div>
+
+      <h2 class="section-title">Answer review list <small id="reports-mode"></small></h2>
+      <p class="muted">Answers you flagged with “My answer should count” or “This tier is wrong”. Export them to review and add to the data later.</p>
+      <div id="reports-list" class="reports-list"></div>
+      <div class="row-actions">
+        <button class="btn btn-small" data-action="export-reports">Export JSON</button>
+        <button class="btn btn-small" data-action="copy-reports">Copy JSON</button>
+        <button class="btn btn-small btn-ghost" data-action="clear-reports">Clear list</button>
+      </div>
+
+      <h2 class="section-title">Danger zone</h2>
+      <button class="btn btn-danger" data-action="reset-stats">Reset stats for this mode</button>
+    </section>
+
+    <!-- HOW TO -->
+    <section id="screen-howto" class="screen screen-panel" hidden aria-labelledby="howto-title">
+      <button class="back" data-action="hub">‹ Back</button>
+      <h1 id="howto-title" tabindex="-1">How to play</h1>
+      <p data-mode-howto></p>
+      <ol class="howto-steps">
+        <li>Each round has <strong>7 questions</strong>, like “Name something that comes in pairs”.</li>
+        <li>Type an answer before the timer runs out. <strong>Wrong answers cost nothing</strong>, so keep trying.</li>
+        <li>The first answer that counts is locked in. Take the safe 10 points, or risk the clock for 100?</li>
+        <li>Small typos are forgiven. If your typo could mean two things, we ask “Did you mean…?”.</li>
+        <li>Test your friends: after a round, pass the phone or send a link with the same questions.</li>
+        <li>Press <kbd>Esc</kbd> to pause.</li>
+      </ol>
+      <table class="tier-table">
+        <caption class="sr-only">Tiers and points</caption>
+        <thead><tr><th scope="col">Tier</th><th scope="col">Points</th><th scope="col">What it means</th></tr></thead>
+        <tbody>
+          <tr><td>🥔 Basic</td><td>10</td><td>What most people say first</td></tr>
+          <tr><td>🧂 Common</td><td>30</td><td>Well known</td></tr>
+          <tr><td>🌶️ Niche</td><td>60</td><td>Took a second thought</td></tr>
+          <tr><td>💎 Deep Niche</td><td>85</td><td>Hardly anyone says it</td></tr>
+          <tr><td>👑 Long Shot</td><td>100</td><td>How did you think of that?!</td></tr>
+          <tr><td>⬛ No score</td><td>0</td><td>Skipped or out of time</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" id="howto-ranks"></p>
+      <button class="btn btn-primary btn-big" data-action="play">Play</button>
+    </section>
+  </main>
+
+  <!-- Pause dialog -->
+  <div class="overlay" id="pause" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <h2 id="pause-title">Paused</h2>
+      <p class="muted">The timer is stopped.</p>
+      <button class="btn btn-primary btn-big" data-action="resume">Resume</button>
+      <button class="btn btn-ghost" data-action="quit">Quit round</button>
+    </div>
+  </div>
+
+  <!-- Confirm dialog -->
+  <div class="overlay" id="confirm" hidden>
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p id="confirm-text"></p>
+      <button class="btn btn-danger" id="confirm-yes">Yes</button>
+      <button class="btn btn-ghost" id="confirm-no">Cancel</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p class="noscript">LONGSHOT needs JavaScript to run.</p></noscript>
+  <script>
+    // Slow connections: remember a tap made before the game code has arrived; main.js replays it.
+    window.__early = function (e) { window.__earlyTap = e.target.closest('[data-action="mode"]') || window.__earlyTap; };
+    document.addEventListener('click', window.__early);
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
